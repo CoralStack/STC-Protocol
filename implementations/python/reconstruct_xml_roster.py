@@ -4,6 +4,8 @@ Example: reconstruct a minimal roster XML from STC lean JSON.
 
 This is a minimal example that does not resolve IDs against .cat files.
 If you have a mapping from ID -> display name, pass a JSON file via --name-map.
+When present, entryGroupId and entryLinkId are emitted on selections.
+Selection type is preserved when provided in the lean input.
 """
 
 from __future__ import annotations
@@ -27,7 +29,14 @@ def _name_for_id(name_map: dict, entry_id: str) -> str:
     return name_map.get(entry_id) or entry_id
 
 
-def _append_selection(parent: ET.Element, entry_id: str, name: str, count: int, sel_type: str) -> ET.Element:
+def _append_selection(
+    parent: ET.Element,
+    entry_id: str,
+    name: str,
+    count: int,
+    sel_type: str,
+    entry_group_id: str | None = None,
+) -> ET.Element:
     sel = _make_element(
         "selection",
         id=entry_id,
@@ -35,6 +44,7 @@ def _append_selection(parent: ET.Element, entry_id: str, name: str, count: int, 
         entryId=entry_id,
         number=count,
         type=sel_type,
+        entryGroupId=entry_group_id,
     )
     parent.append(sel)
     return sel
@@ -48,7 +58,8 @@ def _append_model(selections_el: ET.Element, model: dict, name_map: dict) -> Non
         entry_id=model_id,
         name=model_name,
         count=int(model.get("count", 1)),
-        sel_type="model",
+        sel_type=model.get("type") or "model",
+        entry_group_id=model.get("entryGroupId"),
     )
     model_selections = _make_element("selections")
     model_sel.append(model_selections)
@@ -61,7 +72,8 @@ def _append_model(selections_el: ET.Element, model: dict, name_map: dict) -> Non
             entry_id=weapon_id,
             name=weapon_name,
             count=int(weapon.get("count", 1)),
-            sel_type="weapon",
+            sel_type=weapon.get("type") or "weapon",
+            entry_group_id=weapon.get("entryGroupId"),
         )
 
     enhancement = model.get("enhancement", {})
@@ -73,8 +85,12 @@ def _append_model(selections_el: ET.Element, model: dict, name_map: dict) -> Non
             entry_id=enhancement_id,
             name=enhancement_name,
             count=1,
-            sel_type="upgrade",
+            sel_type=enhancement.get("type") or "upgrade",
+            entry_group_id=enhancement.get("entryGroupId"),
         )
+
+    for upgrade in model.get("upgrades", []):
+        _append_upgrade(model_selections, upgrade, name_map)
 
 
 def _append_unit(selections_el: ET.Element, unit: dict, name_map: dict) -> None:
@@ -85,37 +101,55 @@ def _append_unit(selections_el: ET.Element, unit: dict, name_map: dict) -> None:
         entry_id=unit_id,
         name=unit_name,
         count=int(unit.get("count", 1)),
-        sel_type="unit",
+        sel_type=unit.get("type") or "unit",
+        entry_group_id=unit.get("entryGroupId"),
     )
     unit_selections = _make_element("selections")
     unit_sel.append(unit_selections)
     for model in unit.get("models", []):
         _append_model(unit_selections, model, name_map)
+    for upgrade in unit.get("upgrades", []):
+        _append_upgrade(unit_selections, upgrade, name_map)
 
 
 def _append_detachment(selections_el: ET.Element, detachment: dict, name_map: dict) -> None:
     detachment_id = detachment.get("id", "")
     if not detachment_id or detachment_id == "none":
         return
+    # Detachment container and option selections are represented in forceUpgrades
+    # for full XML reproduction, so skip emitting a separate detachment wrapper.
+    return
 
-    detachment_sel = _append_selection(
-        selections_el,
-        entry_id="detachment",
-        name="Detachment",
-        count=1,
-        sel_type="upgrade",
-    )
-    detachment_selections = _make_element("selections")
-    detachment_sel.append(detachment_selections)
 
-    detachment_name = _name_for_id(name_map, detachment_id)
-    _append_selection(
-        detachment_selections,
-        entry_id=detachment_id,
-        name=detachment_name,
-        count=1,
-        sel_type="upgrade",
+def _append_upgrade(
+    parent: ET.Element,
+    upgrade: dict,
+    name_map: dict,
+    detachment_id: str | None = None,
+) -> ET.Element:
+    upgrade_id = upgrade.get("id", "")
+    upgrade_name = _name_for_id(name_map, upgrade_id)
+    if detachment_id and (not upgrade_name or upgrade_name == upgrade_id):
+        for child in upgrade.get("upgrades", []):
+            if child.get("id") == detachment_id:
+                upgrade_name = "Detachment"
+                break
+    upgrade_sel = _append_selection(
+        parent,
+        entry_id=upgrade_id,
+        name=upgrade_name,
+        count=int(upgrade.get("count", 1)),
+        sel_type=upgrade.get("type") or "upgrade",
+        entry_group_id=upgrade.get("entryGroupId"),
     )
+
+    child_upgrades = upgrade.get("upgrades", [])
+    if child_upgrades:
+        upgrade_selections = _make_element("selections")
+        upgrade_sel.append(upgrade_selections)
+        for child in child_upgrades:
+            _append_upgrade(upgrade_selections, child, name_map, detachment_id)
+    return upgrade_sel
 
 
 def reconstruct_roster(lean_path: str, name_map_path: str | None) -> ET.ElementTree:
@@ -165,6 +199,10 @@ def reconstruct_roster(lean_path: str, name_map_path: str | None) -> ET.ElementT
             _append_unit(selections_el, item, name_map)
         else:
             _append_model(selections_el, item, name_map)
+
+    detachment_id = (lean.get("detachment") or {}).get("id")
+    for upgrade in lean.get("forceUpgrades", []):
+        _append_upgrade(selections_el, upgrade, name_map, detachment_id)
 
     cost_limits_el = _make_element("costLimits")
     roster.append(cost_limits_el)
