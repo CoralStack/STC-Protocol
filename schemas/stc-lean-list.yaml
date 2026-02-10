@@ -3,6 +3,15 @@ info:
   title: Standardized machine readable warhammer 40k list format
   version: 1.0.0
 paths:
+  /roster:
+    get:
+      responses:
+        "200":
+          description: Get roster
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Roster"
 
 components:
   schemas:
