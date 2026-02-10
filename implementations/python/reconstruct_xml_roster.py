@@ -36,7 +36,6 @@ def _append_selection(
     count: int,
     sel_type: str,
     entry_group_id: str | None = None,
-    entry_link_id: str | None = None,
 ) -> ET.Element:
     sel = _make_element(
         "selection",
@@ -46,7 +45,6 @@ def _append_selection(
         number=count,
         type=sel_type,
         entryGroupId=entry_group_id,
-        entryLinkId=entry_link_id,
     )
     parent.append(sel)
     return sel
@@ -62,7 +60,6 @@ def _append_model(selections_el: ET.Element, model: dict, name_map: dict) -> Non
         count=int(model.get("count", 1)),
         sel_type=model.get("type") or "model",
         entry_group_id=model.get("entryGroupId"),
-        entry_link_id=model.get("entryLinkId"),
     )
     model_selections = _make_element("selections")
     model_sel.append(model_selections)
@@ -77,7 +74,6 @@ def _append_model(selections_el: ET.Element, model: dict, name_map: dict) -> Non
             count=int(weapon.get("count", 1)),
             sel_type=weapon.get("type") or "weapon",
             entry_group_id=weapon.get("entryGroupId"),
-            entry_link_id=weapon.get("entryLinkId"),
         )
 
     enhancement = model.get("enhancement", {})
@@ -91,7 +87,6 @@ def _append_model(selections_el: ET.Element, model: dict, name_map: dict) -> Non
             count=1,
             sel_type=enhancement.get("type") or "upgrade",
             entry_group_id=enhancement.get("entryGroupId"),
-            entry_link_id=enhancement.get("entryLinkId"),
         )
 
     for upgrade in model.get("upgrades", []):
@@ -108,7 +103,6 @@ def _append_unit(selections_el: ET.Element, unit: dict, name_map: dict) -> None:
         count=int(unit.get("count", 1)),
         sel_type=unit.get("type") or "unit",
         entry_group_id=unit.get("entryGroupId"),
-        entry_link_id=unit.get("entryLinkId"),
     )
     unit_selections = _make_element("selections")
     unit_sel.append(unit_selections)
@@ -147,7 +141,6 @@ def _append_upgrade(
         count=int(upgrade.get("count", 1)),
         sel_type=upgrade.get("type") or "upgrade",
         entry_group_id=upgrade.get("entryGroupId"),
-        entry_link_id=upgrade.get("entryLinkId"),
     )
 
     child_upgrades = upgrade.get("upgrades", [])

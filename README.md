@@ -25,7 +25,7 @@ The protocol is built on a recursive, ID-first hierarchy. By inheriting from bas
 * **Unit:** A collection of models and upgrades sharing a parent ID and count.
 * **Model:** The granular level, documenting `weapons`, `enhancement`, and `upgrades`.
 * **Upgrade:** A recursive selection node used for nested upgrade trees.
-* **Selection Pathing:** `entryGroupId`, `entryLinkId`, and `type` on selections enable 1:1 XML reconstruction.
+* **Selection Pathing:** `entryGroupId` and `type` on selections enable 1:1 XML reconstruction for app-generated XML.
 
 ## Repository Structure
 * `/schemas`

@@ -41,8 +41,6 @@ components:
           type: string
         entryGroupId:
           type: string
-        entryLinkId:
-          type: string
     Unit:
       type: object
       required:
@@ -58,8 +56,6 @@ components:
         count:
           type: integer
         entryGroupId:
-          type: string
-        entryLinkId:
           type: string
         models:
           type: array
@@ -86,8 +82,6 @@ components:
           type: integer
         entryGroupId:
           type: string
-        entryLinkId:
-          type: string
         weapons:
           type: array
           items:
@@ -112,8 +106,6 @@ components:
           type: integer
         entryGroupId:
           type: string
-        entryLinkId:
-          type: string
     Enhancement:
       type: object
       required:
@@ -124,8 +116,6 @@ components:
         type:
           type: string
         entryGroupId:
-          type: string
-        entryLinkId:
           type: string
     Upgrade:
       type: object
@@ -140,8 +130,6 @@ components:
         count:
           type: integer
         entryGroupId:
-          type: string
-        entryLinkId:
           type: string
         upgrades:
           type: array

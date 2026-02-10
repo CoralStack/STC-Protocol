@@ -47,8 +47,7 @@ def _iter_xml_selections(xml_path: Path):
         number = elem.get("number") or "1"
         sel_type = elem.get("type") or ""
         entry_group_id = elem.get("entryGroupId") or ""
-        entry_link_id = elem.get("entryLinkId") or ""
-        yield (entry_id, number, sel_type, entry_group_id, entry_link_id)
+        yield (entry_id, number, sel_type, entry_group_id)
 
 
 def build_name_map(bsdata_dir: Path) -> dict:
@@ -231,18 +230,18 @@ def _compare_xml(original_xml: Path, reconstructed_xml: Path) -> bool:
 
     print("XML selection mismatch:")
     for item, count in only_original.items():
-        entry_id, number, sel_type, group_id, link_id = item
+        entry_id, number, sel_type, group_id = item
         print(
             f"  - missing in reconstructed ({count}x): "
             f"id={entry_id} number={number} type={sel_type} "
-            f"group={group_id or 'none'} link={link_id or 'none'}"
+            f"group={group_id or 'none'}"
         )
     for item, count in only_reconstructed.items():
-        entry_id, number, sel_type, group_id, link_id = item
+        entry_id, number, sel_type, group_id = item
         print(
             f"  - extra in reconstructed ({count}x): "
             f"id={entry_id} number={number} type={sel_type} "
-            f"group={group_id or 'none'} link={link_id or 'none'}"
+            f"group={group_id or 'none'}"
         )
     return False
 

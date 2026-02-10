@@ -65,11 +65,8 @@ def _selection_type(sel: ET.Element) -> str:
 
 def _add_path_fields(target: dict, sel: ET.Element) -> None:
     entry_group_id = sel.get("entryGroupId")
-    entry_link_id = sel.get("entryLinkId")
     if entry_group_id:
         target["entryGroupId"] = entry_group_id
-    if entry_link_id:
-        target["entryLinkId"] = entry_link_id
 
 
 def _is_model(sel: ET.Element) -> bool:
