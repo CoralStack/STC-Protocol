@@ -8,7 +8,7 @@ The **STC-Protocol** is a formal, schema-driven initiative to standardize commun
 
 While the community maintains rich data libraries (such as the [BSData](https://github.com/BSData) ecosystem) for game rules and descriptions, transporting that full dataset between services (e.g., from a list-builder to a tournament pairing app) is often inefficient. 
 
-This repository defines a **"Lean-List"** format using **OpenAPI 3.0.3**. It reduces a roster to its absolute essentials: unique identifiers and counts. This allows services to communicate with minimal payloads, relying on the receiver to reconstruct descriptions and stats via their own data local source.
+This repository defines a **"Lean-List"** format using **OpenAPI 3.0.3**. It reduces a roster to its essentials (IDs, counts, and selection path/type data) so services can fully reconstruct the original XML structure using their local data sources.
 
 ## Credits
 
@@ -20,11 +20,12 @@ This repository defines a **"Lean-List"** format using **OpenAPI 3.0.3**. It red
 The protocol is built on a recursive, ID-first hierarchy. By inheriting from base "Identifiable" objects, the schema ensures every element can be mapped back to a source of truth (like a `.cat` file).
 
 ### Key Components
-* **Roster:** The root container, documenting `cost`, `costLimit`, the `detachment` ID, and the `forces` array.
+* **Roster:** The root container, documenting `cost`, `costLimit`, the `detachment` object, `forces`, and `forceUpgrades`.
 * **Forces:** A polymorphic array using `oneOf`. Items might be **Models** or **Units**.
-* **Unit:** A collection of models sharing a parent ID and count.
-* **Model:** The granular level, documenting specific `weapons` and the assigned `enhancement`.
-* **IdentifiableObject:** The base primitive requiring only an `id` string (intended for UUIDs or BSData IDs).
+* **Unit:** A collection of models and upgrades sharing a parent ID and count.
+* **Model:** The granular level, documenting `weapons`, `enhancement`, and `upgrades`.
+* **Upgrade:** A recursive selection node used for nested upgrade trees.
+* **Selection Pathing:** `entryGroupId`, `entryLinkId`, and `type` on selections enable 1:1 XML reconstruction.
 
 ## Repository Structure
 * `/schemas`

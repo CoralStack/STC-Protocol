@@ -7,6 +7,8 @@ Assumptions / limits (example only):
 - Selection @type values include "unit", "model", "weapon", "upgrade".
 - Detachment is inferred by a selection whose name includes "Detachment".
 - Enhancements are inferred by a selection whose name includes "Enhancement".
+- When present, entryGroupId and entryLinkId are carried into the lean output.
+- Upgrades are captured explicitly (excluding weapons/enhancements).
 """
 
 from __future__ import annotations
@@ -61,6 +63,14 @@ def _selection_name(sel: ET.Element) -> str:
 def _selection_type(sel: ET.Element) -> str:
     return (sel.get("type") or "").lower()
 
+def _add_path_fields(target: dict, sel: ET.Element) -> None:
+    entry_group_id = sel.get("entryGroupId")
+    entry_link_id = sel.get("entryLinkId")
+    if entry_group_id:
+        target["entryGroupId"] = entry_group_id
+    if entry_link_id:
+        target["entryLinkId"] = entry_link_id
+
 
 def _is_model(sel: ET.Element) -> bool:
     return _selection_type(sel) == "model"
@@ -74,6 +84,8 @@ def _is_weapon(sel: ET.Element) -> bool:
     sel_type = _selection_type(sel)
     if sel_type == "weapon":
         return True
+    if sel_type:
+        return False
     name = _selection_name(sel).lower()
     return "weapon" in name
 
@@ -83,59 +95,108 @@ def _is_enhancement(sel: ET.Element) -> bool:
     return "enhancement" in name
 
 
-def _find_detachment_id(root: ET.Element) -> str:
+def _find_detachment(root: ET.Element) -> dict:
     forces_el = _find_first_child(root, "forces")
     if forces_el is None:
-        return ""
+        return {"id": "none"}
     for force in _iter_children(forces_el, "force"):
         for sel in _iter_selections(force):
             if "detachment" in _selection_name(sel).lower():
                 for sub_sel in _iter_selections(sel):
-                    return _selection_id(sub_sel)
-                return _selection_id(sel)
-    return ""
+                    detachment = {"id": _selection_id(sub_sel), "type": _selection_type(sub_sel)}
+                    _add_path_fields(detachment, sub_sel)
+                    return detachment
+                detachment = {"id": _selection_id(sel), "type": _selection_type(sel)}
+                _add_path_fields(detachment, sel)
+                return detachment
+    return {"id": "none"}
+
+
+def _build_upgrade(sel: ET.Element) -> dict:
+    upgrade = {
+        "id": _selection_id(sel),
+        "count": _get_int_attr(sel, "number", 1),
+        "type": _selection_type(sel) or "upgrade",
+    }
+    _add_path_fields(upgrade, sel)
+    child_upgrades = []
+    for child in _iter_selections(sel):
+        if _selection_type(child) == "upgrade":
+            child_upgrades.append(_build_upgrade(child))
+    if child_upgrades:
+        upgrade["upgrades"] = child_upgrades
+    return upgrade
 
 
 def _build_model(sel: ET.Element) -> dict:
     model_id = _selection_id(sel)
     count = _get_int_attr(sel, "number", 1)
     weapons = []
-    enhancement_id = "none"
+    enhancement = {"id": "none"}
+    upgrades = []
 
     for child in _iter_selections(sel):
         if _is_enhancement(child):
-            enhancement_id = _selection_id(child) or enhancement_id
+            enhancement = {
+                "id": _selection_id(child) or enhancement["id"],
+                "type": _selection_type(child),
+            }
+            _add_path_fields(enhancement, child)
             continue
-        if _is_weapon(child) or _selection_type(child) == "upgrade":
-            weapons.append(
-                {
-                    "id": _selection_id(child),
-                    "count": _get_int_attr(child, "number", 1),
-                }
-            )
+        if _is_weapon(child):
+            weapon = {
+                "id": _selection_id(child),
+                "count": _get_int_attr(child, "number", 1),
+                "type": _selection_type(child) or "weapon",
+            }
+            _add_path_fields(weapon, child)
+            weapons.append(weapon)
+            continue
+        if _selection_type(child) == "upgrade":
+            upgrades.append(_build_upgrade(child))
 
-    return {
+    model = {
         "id": model_id,
+        "type": _selection_type(sel),
         "count": count,
         "weapons": weapons,
-        "enhancement": {"id": enhancement_id},
+        "enhancement": enhancement,
+        "upgrades": upgrades,
     }
+    _add_path_fields(model, sel)
+    return model
 
 
 def _build_unit(sel: ET.Element) -> dict:
     unit_id = _selection_id(sel)
     count = _get_int_attr(sel, "number", 1)
     models = []
+    upgrades = []
 
     for child in _iter_selections(sel):
         if _is_model(child):
             models.append(_build_model(child))
+        elif _selection_type(child) == "upgrade" or _is_weapon(child):
+            if _selection_type(child) == "upgrade":
+                upgrades.append(_build_upgrade(child))
+            else:
+                upgrade = {
+                    "id": _selection_id(child),
+                    "count": _get_int_attr(child, "number", 1),
+                    "type": _selection_type(child) or "weapon",
+                }
+                _add_path_fields(upgrade, child)
+                upgrades.append(upgrade)
 
-    return {
+    unit = {
         "id": unit_id,
+        "type": _selection_type(sel),
         "count": count,
         "models": models,
+        "upgrades": upgrades,
     }
+    _add_path_fields(unit, sel)
+    return unit
 
 
 def _cost_limit(root: ET.Element) -> int:
@@ -159,9 +220,13 @@ def compress_roster(xml_path: str, detachment_id: str | None = None) -> dict:
     tree = ET.parse(xml_path)
     root = tree.getroot()
 
-    detachment = detachment_id if detachment_id is not None else _find_detachment_id(root)
+    if detachment_id is not None:
+        detachment = {"id": detachment_id}
+    else:
+        detachment = _find_detachment(root)
 
     forces = []
+    force_upgrades = []
     forces_el = _find_first_child(root, "forces")
     if forces_el is not None:
         for force in _iter_children(forces_el, "force"):
@@ -175,12 +240,15 @@ def compress_roster(xml_path: str, detachment_id: str | None = None) -> dict:
                     has_models = any(_is_model(child) for child in _iter_selections(sel))
                     if has_models:
                         forces.append(_build_unit(sel))
+                    elif _selection_type(sel) == "upgrade":
+                        force_upgrades.append(_build_upgrade(sel))
 
     return {
         "costLimit": _cost_limit(root),
         "cost": _cost_total(root),
-        "detachment": {"id": detachment or "none"},
+        "detachment": detachment,
         "forces": forces,
+        "forceUpgrades": force_upgrades,
     }
 
 

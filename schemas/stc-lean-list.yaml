@@ -1,9 +1,8 @@
 openapi: 3.0.3
 info:
-  title: Standardized machine readable warhammer 40k list format
+  title: STC Lean List
   version: 1.0.0
-paths:
-
+paths: {}
 components:
   schemas:
     Roster:
@@ -13,65 +12,138 @@ components:
         - cost
         - detachment
         - forces
+        - forceUpgrades
       properties:
         costLimit:
           type: integer
-          example: 2000
         cost:
           type: integer
-          example: 1995
         detachment:
-          $ref: "#/components/schemas/IdentifiableObject"
+          $ref: "#/components/schemas/Detachment"
         forces:
           type: array
           items:
             oneOf:
               - $ref: "#/components/schemas/Unit"
               - $ref: "#/components/schemas/Model"
-
-    Unit:
-      allOf:
-        - $ref: "#/components/schemas/IdentifiableObjectWithCount"
-        - type: object
-          required:
-            - models
-          properties:
-            models:
-              type: array
-              items:
-                $ref: "#/components/schemas/Model"
-
-    Model:
-      allOf:
-        - $ref: "#/components/schemas/IdentifiableObjectWithCount"
-        - type: object
-          required:
-            - weapons
-            - enhancement
-          properties:
-            weapons:
-              type: array
-              items:
-                $ref: "#/components/schemas/IdentifiableObjectWithCount"
-            enhancement:
-              $ref: "#/components/schemas/IdentifiableObject"
-
-    IdentifiableObject:
+        forceUpgrades:
+          type: array
+          items:
+            $ref: "#/components/schemas/Upgrade"
+    Detachment:
       type: object
       required:
         - id
       properties:
         id:
           type: string
-          example: "3665-5bcf-a899-fad"
-
-    IdentifiableObjectWithCount:
-      allOf:
-        - $ref: "#/components/schemas/IdentifiableObject"
-        - type: object
-          required:
-            - count
-          properties:
-            count:
-              type: integer
-              example: 3
+        type:
+          type: string
+        entryGroupId:
+          type: string
+        entryLinkId:
+          type: string
+    Unit:
+      type: object
+      required:
+        - id
+        - count
+        - models
+        - upgrades
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        count:
+          type: integer
+        entryGroupId:
+          type: string
+        entryLinkId:
+          type: string
+        models:
+          type: array
+          items:
+            $ref: "#/components/schemas/Model"
+        upgrades:
+          type: array
+          items:
+            $ref: "#/components/schemas/Upgrade"
+    Model:
+      type: object
+      required:
+        - id
+        - count
+        - weapons
+        - enhancement
+        - upgrades
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        count:
+          type: integer
+        entryGroupId:
+          type: string
+        entryLinkId:
+          type: string
+        weapons:
+          type: array
+          items:
+            $ref: "#/components/schemas/Weapon"
+        enhancement:
+          $ref: "#/components/schemas/Enhancement"
+        upgrades:
+          type: array
+          items:
+            $ref: "#/components/schemas/Upgrade"
+    Weapon:
+      type: object
+      required:
+        - id
+        - count
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        count:
+          type: integer
+        entryGroupId:
+          type: string
+        entryLinkId:
+          type: string
+    Enhancement:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        entryGroupId:
+          type: string
+        entryLinkId:
+          type: string
+    Upgrade:
+      type: object
+      required:
+        - id
+        - count
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        count:
+          type: integer
+        entryGroupId:
+          type: string
+        entryLinkId:
+          type: string
+        upgrades:
+          type: array
+          items:
+            $ref: "#/components/schemas/Upgrade"

@@ -4,6 +4,8 @@ Roundtrip test: XML -> lean -> XML -> lean, then compare lean outputs.
 
 Uses BSData (.cat/.gst) to build a name map for reconstruction, but the
 comparison is based on lean output (IDs + counts), not display names.
+Also compares XML selection tuples (entryId/number/type/path) to highlight
+structural differences between the original and reconstructed XML.
 """
 
 from __future__ import annotations
@@ -32,6 +34,23 @@ def _iter_elements_with_id_name(xml_path: Path):
             yield elem_id, name
 
 
+def _iter_xml_selections(xml_path: Path):
+    try:
+        context = ET.iterparse(xml_path, events=("start",))
+    except ET.ParseError:
+        return
+
+    for _, elem in context:
+        if not elem.tag.endswith("selection"):
+            continue
+        entry_id = elem.get("entryId") or elem.get("id") or ""
+        number = elem.get("number") or "1"
+        sel_type = elem.get("type") or ""
+        entry_group_id = elem.get("entryGroupId") or ""
+        entry_link_id = elem.get("entryLinkId") or ""
+        yield (entry_id, number, sel_type, entry_group_id, entry_link_id)
+
+
 def build_name_map(bsdata_dir: Path) -> dict:
     name_map: dict[str, str] = {}
     for path in bsdata_dir.rglob("*"):
@@ -50,9 +69,34 @@ def build_name_map(bsdata_dir: Path) -> dict:
 def _normalize_weapons(model: dict) -> tuple:
     weapons = model.get("weapons", [])
     normalized = sorted(
-        ((w.get("id", ""), int(w.get("count", 1))) for w in weapons),
+        (
+            (
+                w.get("id", ""),
+                int(w.get("count", 1)),
+                w.get("entryGroupId", ""),
+                w.get("entryLinkId", ""),
+            )
+            for w in weapons
+        ),
         key=lambda item: (item[0], item[1]),
     )
+    return tuple(normalized)
+
+def _normalize_upgrade_tree(upgrade: dict) -> tuple:
+    children = upgrade.get("upgrades", [])
+    normalized_children = sorted((_normalize_upgrade_tree(child) for child in children))
+    return (
+        upgrade.get("id", ""),
+        int(upgrade.get("count", 1)),
+        upgrade.get("type", ""),
+        upgrade.get("entryGroupId", ""),
+        upgrade.get("entryLinkId", ""),
+        tuple(normalized_children),
+    )
+
+
+def _normalize_upgrades(upgrades: list[dict]) -> tuple:
+    normalized = sorted((_normalize_upgrade_tree(u) for u in upgrades))
     return tuple(normalized)
 
 
@@ -61,7 +105,12 @@ def _normalize_model(model: dict) -> tuple:
         model.get("id", ""),
         int(model.get("count", 1)),
         (model.get("enhancement") or {}).get("id", ""),
+        (model.get("enhancement") or {}).get("entryGroupId", ""),
+        (model.get("enhancement") or {}).get("entryLinkId", ""),
+        model.get("entryGroupId", ""),
+        model.get("entryLinkId", ""),
         _normalize_weapons(model),
+        _normalize_upgrades(model.get("upgrades", [])),
     )
 
 
@@ -71,7 +120,10 @@ def _normalize_unit(unit: dict) -> tuple:
     return (
         unit.get("id", ""),
         int(unit.get("count", 1)),
+        unit.get("entryGroupId", ""),
+        unit.get("entryLinkId", ""),
         tuple(normalized_models),
+        _normalize_upgrades(unit.get("upgrades", [])),
     )
 
 
@@ -87,15 +139,43 @@ def _normalize_forces(lean: dict) -> tuple[Counter, Counter]:
 
 
 def _describe_unit(unit: tuple) -> str:
-    unit_id, count, models = unit
-    return f"unit id={unit_id} count={count} models={len(models)}"
+    unit_id, count, group_id, link_id, models, upgrades = unit
+    upgrade_desc = ", ".join(f"{u_id}x{u_count}({u_type})" for u_id, u_count, u_type, _, _, _ in upgrades) or "none"
+    return (
+        f"unit id={unit_id} count={count} group={group_id or 'none'} "
+        f"link={link_id or 'none'} models={len(models)} upgrades={upgrade_desc}"
+    )
 
 
 def _describe_model(model: tuple) -> str:
-    model_id, count, enhancement_id, weapons = model
-    weapon_desc = ", ".join(f"{w_id}x{w_count}" for w_id, w_count in weapons) or "none"
+    (
+        model_id,
+        count,
+        enhancement_id,
+        enhancement_group,
+        enhancement_link,
+        group_id,
+        link_id,
+        weapons,
+        upgrades,
+    ) = model
+    weapon_desc = (
+        ", ".join(
+            f"{w_id}x{w_count}({w_group or 'none'}/{w_link or 'none'})"
+            for w_id, w_count, w_group, w_link in weapons
+        )
+        or "none"
+    )
+    upgrade_desc = ", ".join(f"{u_id}x{u_count}({u_type})" for u_id, u_count, u_type, _, _, _ in upgrades) or "none"
     enhancement_desc = enhancement_id or "none"
-    return f"model id={model_id} count={count} enhancement={enhancement_desc} weapons={weapon_desc}"
+    enhancement_group_desc = enhancement_group or "none"
+    enhancement_link_desc = enhancement_link or "none"
+    return (
+        f"model id={model_id} count={count} enhancement={enhancement_desc} "
+        f"enhGroup={enhancement_group_desc} enhLink={enhancement_link_desc} "
+        f"group={group_id or 'none'} link={link_id or 'none'} "
+        f"weapons={weapon_desc} upgrades={upgrade_desc}"
+    )
 
 
 def _print_counter_diff(label: str, counter_a: Counter, counter_b: Counter, describer) -> None:
@@ -129,6 +209,43 @@ def _print_detailed_diff(lean_a: dict, lean_b: dict) -> None:
     _print_counter_diff("Units", units_a, units_b, _describe_unit)
     _print_counter_diff("Models", models_a, models_b, _describe_model)
 
+    upgrades_a = Counter(_normalize_upgrades(lean_a.get("forceUpgrades", [])))
+    upgrades_b = Counter(_normalize_upgrades(lean_b.get("forceUpgrades", [])))
+    _print_counter_diff(
+        "Force upgrades",
+        upgrades_a,
+        upgrades_b,
+        lambda item: f"upgrade id={item[0]} count={item[1]} type={item[2]}",
+    )
+
+
+def _compare_xml(original_xml: Path, reconstructed_xml: Path) -> bool:
+    original = Counter(_iter_xml_selections(original_xml))
+    reconstructed = Counter(_iter_xml_selections(reconstructed_xml))
+    only_original = original - reconstructed
+    only_reconstructed = reconstructed - original
+
+    if not only_original and not only_reconstructed:
+        print("XML selections match.")
+        return True
+
+    print("XML selection mismatch:")
+    for item, count in only_original.items():
+        entry_id, number, sel_type, group_id, link_id = item
+        print(
+            f"  - missing in reconstructed ({count}x): "
+            f"id={entry_id} number={number} type={sel_type} "
+            f"group={group_id or 'none'} link={link_id or 'none'}"
+        )
+    for item, count in only_reconstructed.items():
+        entry_id, number, sel_type, group_id, link_id = item
+        print(
+            f"  - extra in reconstructed ({count}x): "
+            f"id={entry_id} number={number} type={sel_type} "
+            f"group={group_id or 'none'} link={link_id or 'none'}"
+        )
+    return False
+
 
 def _lean_equal(lean_a: dict, lean_b: dict) -> tuple[bool, str]:
     if lean_a == lean_b:
@@ -159,10 +276,6 @@ def main() -> None:
         help="Path to BSData game system directory (cats/gst).",
     )
     parser.add_argument("--verbose", action="store_true", help="Print lean JSON outputs.")
-    parser.add_argument(
-        "--output",
-        help="Path to save the original lean JSON output (optional).",
-    )
     args = parser.parse_args()
 
     input_xml = Path(args.input_xml)
@@ -171,12 +284,6 @@ def main() -> None:
     name_map = build_name_map(bsdata_dir)
 
     lean_original = compress_roster(str(input_xml))
-
-    # Save lean output if output path is specified
-    if args.output:
-        output_path = Path(args.output)
-        output_path.write_text(json.dumps(lean_original, indent=2), encoding="utf-8")
-        print(f"Saved lean JSON to: {output_path}")
 
     with tempfile.TemporaryDirectory() as temp_dir:
         temp_dir_path = Path(temp_dir)
@@ -203,6 +310,10 @@ def main() -> None:
 
         if not matches:
             _print_detailed_diff(lean_original, lean_roundtrip)
+            raise SystemExit(1)
+
+        xml_matches = _compare_xml(input_xml, reconstructed_path)
+        if not xml_matches:
             raise SystemExit(1)
 
 
