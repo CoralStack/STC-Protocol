@@ -1,0 +1,340 @@
+{
+  "costLimit": 2000,
+  "cost": 0,
+  "detachment": {
+    "id": "9d4f-c524-e432-f877::3b75-a700-050c-06f5"
+  },
+  "forces": [
+    {
+      "id": "473-b72d-a70b-e3aa::48b7-e713-d5b1-f11c",
+      "count": 1,
+      "weapons": [
+        {
+          "id": "473-b72d-a70b-e3aa::f906-23b-58ce-a3df",
+          "count": 1
+        }
+      ],
+      "enhancement": {
+        "id": "none"
+      }
+    },
+    {
+      "id": "473-b72d-a70b-e3aa::48b7-e713-d5b1-f11c",
+      "count": 1,
+      "weapons": [
+        {
+          "id": "473-b72d-a70b-e3aa::f906-23b-58ce-a3df",
+          "count": 1
+        }
+      ],
+      "enhancement": {
+        "id": "none"
+      }
+    },
+    {
+      "id": "afa2-9ab7-5385-547d::6319-eeba-b717-bd86",
+      "count": 1,
+      "weapons": [
+        {
+          "id": "afa2-9ab7-5385-547d::8e02-6a56-4bdf-af6f::0574-f558-2957-584f",
+          "count": 1
+        },
+        {
+          "id": "afa2-9ab7-5385-547d::56cd-ab3e-43b5-9f8d::83f4-94db-c9b3-e128",
+          "count": 1
+        },
+        {
+          "id": "afa2-9ab7-5385-547d::ce2a-1a42-7525-c06b::4863-f443-2b45-e18b",
+          "count": 1
+        },
+        {
+          "id": "afa2-9ab7-5385-547d::a576-b3a0-7198-2094",
+          "count": 1
+        }
+      ],
+      "enhancement": {
+        "id": "none"
+      }
+    },
+    {
+      "id": "d0ce-f2d3-358f-4530::91b3-2e1c-e642-d213",
+      "count": 1,
+      "models": [
+        {
+          "id": "d0ce-f2d3-358f-4530::5bbc-172f-4cb8-e6da",
+          "count": 4,
+          "weapons": [
+            {
+              "id": "d0ce-f2d3-358f-4530::e823-5718-f1b6-2702",
+              "count": 4
+            }
+          ],
+          "enhancement": {
+            "id": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "9f10-d8db-a7b3-5784::c8a6-a4c5-703e-b717",
+      "count": 1,
+      "models": [
+        {
+          "id": "9f10-d8db-a7b3-5784::b690-3f83-ec6a-401f",
+          "count": 2,
+          "weapons": [
+            {
+              "id": "9f10-d8db-a7b3-5784::352e-5ba4-521-cb1b::4863-f443-2b45-e18b",
+              "count": 2
+            },
+            {
+              "id": "9f10-d8db-a7b3-5784::8a20-8c22-9f1a-bfdc",
+              "count": 2
+            }
+          ],
+          "enhancement": {
+            "id": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "9f10-d8db-a7b3-5784::c8a6-a4c5-703e-b717",
+      "count": 1,
+      "models": [
+        {
+          "id": "9f10-d8db-a7b3-5784::b690-3f83-ec6a-401f",
+          "count": 3,
+          "weapons": [
+            {
+              "id": "9f10-d8db-a7b3-5784::352e-5ba4-521-cb1b::4863-f443-2b45-e18b",
+              "count": 3
+            },
+            {
+              "id": "9f10-d8db-a7b3-5784::8a20-8c22-9f1a-bfdc",
+              "count": 3
+            }
+          ],
+          "enhancement": {
+            "id": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2bbd-2d61-e435-d902::9610-b148-8433-93b8",
+      "count": 1,
+      "models": [
+        {
+          "id": "2bbd-2d61-e435-d902::5195-95e9-6317-18ef",
+          "count": 4,
+          "weapons": [
+            {
+              "id": "2bbd-2d61-e435-d902::ab4a-1a4f-5898-70db",
+              "count": 4
+            }
+          ],
+          "enhancement": {
+            "id": "none"
+          }
+        },
+        {
+          "id": "2bbd-2d61-e435-d902::390b-8fad-286e-a3d5",
+          "count": 1,
+          "weapons": [
+            {
+              "id": "2bbd-2d61-e435-d902::e8ad-7714-ca1f-7c88",
+              "count": 1
+            },
+            {
+              "id": "2bbd-2d61-e435-d902::9269-d5ba-f2a-c30f",
+              "count": 1
+            }
+          ],
+          "enhancement": {
+            "id": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "2bbd-2d61-e435-d902::9610-b148-8433-93b8",
+      "count": 1,
+      "models": [
+        {
+          "id": "2bbd-2d61-e435-d902::5195-95e9-6317-18ef",
+          "count": 4,
+          "weapons": [
+            {
+              "id": "2bbd-2d61-e435-d902::ab4a-1a4f-5898-70db",
+              "count": 4
+            }
+          ],
+          "enhancement": {
+            "id": "none"
+          }
+        },
+        {
+          "id": "2bbd-2d61-e435-d902::390b-8fad-286e-a3d5",
+          "count": 1,
+          "weapons": [
+            {
+              "id": "2bbd-2d61-e435-d902::e8ad-7714-ca1f-7c88",
+              "count": 1
+            },
+            {
+              "id": "2bbd-2d61-e435-d902::9269-d5ba-f2a-c30f",
+              "count": 1
+            }
+          ],
+          "enhancement": {
+            "id": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "71c0-19d8-f88b-c89::3ec3-a4df-fdbf-5507",
+      "count": 1,
+      "models": [
+        {
+          "id": "71c0-19d8-f88b-c89::7c34-9b53-fce8-0381",
+          "count": 1,
+          "weapons": [
+            {
+              "id": "71c0-19d8-f88b-c89::db8d-2937-4c25-6d9d",
+              "count": 1
+            },
+            {
+              "id": "71c0-19d8-f88b-c89::a3c4-8d50-ec87-b7d8",
+              "count": 1
+            }
+          ],
+          "enhancement": {
+            "id": "none"
+          }
+        },
+        {
+          "id": "71c0-19d8-f88b-c89::6814-ce42-4b23-72a9",
+          "count": 3,
+          "weapons": [
+            {
+              "id": "71c0-19d8-f88b-c89::3d5c-4127-b923-d579",
+              "count": 3
+            },
+            {
+              "id": "71c0-19d8-f88b-c89::a049-31a8-75d9-8486",
+              "count": 3
+            }
+          ],
+          "enhancement": {
+            "id": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "71c0-19d8-f88b-c89::3ec3-a4df-fdbf-5507",
+      "count": 1,
+      "models": [
+        {
+          "id": "71c0-19d8-f88b-c89::7c34-9b53-fce8-0381",
+          "count": 1,
+          "weapons": [
+            {
+              "id": "71c0-19d8-f88b-c89::db8d-2937-4c25-6d9d",
+              "count": 1
+            },
+            {
+              "id": "71c0-19d8-f88b-c89::a3c4-8d50-ec87-b7d8",
+              "count": 1
+            }
+          ],
+          "enhancement": {
+            "id": "none"
+          }
+        },
+        {
+          "id": "71c0-19d8-f88b-c89::6814-ce42-4b23-72a9",
+          "count": 3,
+          "weapons": [
+            {
+              "id": "71c0-19d8-f88b-c89::3d5c-4127-b923-d579",
+              "count": 3
+            },
+            {
+              "id": "71c0-19d8-f88b-c89::a049-31a8-75d9-8486",
+              "count": 3
+            }
+          ],
+          "enhancement": {
+            "id": "none"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a772-f94f-b612-8976::3ee2-62a9-af84-1a90",
+      "count": 1,
+      "weapons": [
+        {
+          "id": "a772-f94f-b612-8976::dca3-638e-52a2-b1b8",
+          "count": 1
+        },
+        {
+          "id": "a772-f94f-b612-8976::62a1-1fa7-70b7-614d",
+          "count": 1
+        },
+        {
+          "id": "a772-f94f-b612-8976::65f3-bcd5-17ad-e068",
+          "count": 1
+        }
+      ],
+      "enhancement": {
+        "id": "none"
+      }
+    },
+    {
+      "id": "a772-f94f-b612-8976::3ee2-62a9-af84-1a90",
+      "count": 1,
+      "weapons": [
+        {
+          "id": "a772-f94f-b612-8976::dca3-638e-52a2-b1b8",
+          "count": 1
+        },
+        {
+          "id": "a772-f94f-b612-8976::62a1-1fa7-70b7-614d",
+          "count": 1
+        },
+        {
+          "id": "a772-f94f-b612-8976::65f3-bcd5-17ad-e068",
+          "count": 1
+        }
+      ],
+      "enhancement": {
+        "id": "none"
+      }
+    },
+    {
+      "id": "bbe2-28dd-1a9a-2506::f3a6-de9-584e-c394",
+      "count": 1,
+      "weapons": [
+        {
+          "id": "bbe2-28dd-1a9a-2506::3584-cda6-536f-db48",
+          "count": 1
+        },
+        {
+          "id": "bbe2-28dd-1a9a-2506::c5a0-52da-b031-2d30",
+          "count": 1
+        },
+        {
+          "id": "bbe2-28dd-1a9a-2506::28b8-201-fd89-d63c",
+          "count": 1
+        }
+      ],
+      "enhancement": {
+        "id": "none"
+      }
+    }
+  ]
+}

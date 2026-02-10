@@ -10,7 +10,9 @@ While the community maintains rich data libraries (such as the [BSData](https://
 
 This repository defines a **"Lean-List"** format using **OpenAPI 3.0.3**. It reduces a roster to its absolute essentials: unique identifiers and counts. This allows services to communicate with minimal payloads, relying on the receiver to reconstruct descriptions and stats via their own data local source.
 
+## Credits
 
+**Python Implementation**: The initial Python implementation for converting BattleScribe XML rosters to the lean format and back was created by [@bmerrill17](https://github.com/bmerrill17).
 
 ---
 
@@ -27,13 +29,44 @@ The protocol is built on a recursive, ID-first hierarchy. By inheriting from bas
 ## Repository Structure
 * `/schemas`
     * `stc-lean-list.yaml`: The primary OpenAPI specification.
-* `/examples`
-    * `strike-force.json`: A sample 2000pt roster serialized in the lean format.
+* `/implementations`
+    * `/python`: Python implementation with compression and reconstruction tools
+    * `/data`: Sample input roster files
+
+## Implementations
+
+The following tools implement or support the STC-Protocol format:
+
+* **[ListForge](https://listforge.club/)**: An intuitive, comprehensive army-building and reference app for Warhammer 40,000 with support for the lean list format. (Soon™)
 
 ## Usage
-Since this is a standard OpenAPI spec, you can generate client/server boilerplate in seconds.
+
+### Python Implementation
+
+The Python implementation includes tools to convert BattleScribe XML rosters to the lean format and back. *Initial implementation by [@bmerrill17](https://github.com/bmerrill17).* To use these tools, you'll need:
+
+1. **BSData Directory**: Clone the [BSData wh40k-10e repository](https://github.com/BSData/wh40k-10e) locally. This contains the `.cat` and `.gst` files needed to build name maps for reconstruction.
+
+2. **Example Command**: Convert a roster XML to lean format and save the output:
+
+```bash
+python3 implementations/python/test_roundtrip_xml.py \
+  implementations/data/input.ros \
+  --bsdata-dir /path/to/wh40k-10e \
+  --output implementations/python/lean_output.json
+```
+
+This command will:
+- Convert the input XML roster (`implementations/data/input.ros`) to lean format
+- Save the lean JSON output to `implementations/python/lean_output.json`
+- Perform a roundtrip test (XML → lean → XML → lean) to verify data integrity
+- Compare the original and roundtrip lean outputs
+
+**Note**: Replace `/path/to/wh40k-10e` with the actual path to your local BSData wh40k-10e repository clone.
 
 ### Generating Types (Example: TypeScript)
+Since this is a standard OpenAPI spec, you can generate client/server boilerplate in seconds:
+
 ```bash
 npx @openapitools/openapi-generator-cli generate \
   -i schemas/stc-schema.yaml \
