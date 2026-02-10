@@ -1,0 +1,77 @@
+openapi: 3.0.3
+info:
+  title: Standardized machine readable warhammer 40k list format
+  version: 1.0.0
+paths:
+
+components:
+  schemas:
+    Roster:
+      type: object
+      required:
+        - costLimit
+        - cost
+        - detachment
+        - forces
+      properties:
+        costLimit:
+          type: integer
+          example: 2000
+        cost:
+          type: integer
+          example: 1995
+        detachment:
+          $ref: "#/components/schemas/IdentifiableObject"
+        forces:
+          type: array
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/Unit"
+              - $ref: "#/components/schemas/Model"
+
+    Unit:
+      allOf:
+        - $ref: "#/components/schemas/IdentifiableObjectWithCount"
+        - type: object
+          required:
+            - models
+          properties:
+            models:
+              type: array
+              items:
+                $ref: "#/components/schemas/Model"
+
+    Model:
+      allOf:
+        - $ref: "#/components/schemas/IdentifiableObjectWithCount"
+        - type: object
+          required:
+            - weapons
+            - enhancement
+          properties:
+            weapons:
+              type: array
+              items:
+                $ref: "#/components/schemas/IdentifiableObjectWithCount"
+            enhancement:
+              $ref: "#/components/schemas/IdentifiableObject"
+
+    IdentifiableObject:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          example: "3665-5bcf-a899-fad"
+
+    IdentifiableObjectWithCount:
+      allOf:
+        - $ref: "#/components/schemas/IdentifiableObject"
+        - type: object
+          required:
+            - count
+          properties:
+            count:
+              type: integer
+              example: 3
